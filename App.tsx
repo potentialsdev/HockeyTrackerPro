@@ -1,20 +1,27 @@
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { GameProvider } from './src/context/GameContext';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { storage } from './src/services/storage';
+import { initialRoster } from './src/data/roster';
 
 export default function App() {
+  useEffect(() => {
+    // Initialize with provided roster if no roster exists
+    const initializeRoster = async () => {
+      const roster = await storage.loadRoster();
+      if (roster.players.length === 0 && roster.goalies.length === 0) {
+        await storage.saveRoster(initialRoster);
+      }
+    };
+
+    initializeRoster();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <GameProvider>
+      <StatusBar style="dark" />
+      <AppNavigator />
+    </GameProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
